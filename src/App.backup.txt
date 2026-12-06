@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { Search, Heart, ShoppingBag, ArrowUpRight, Menu, X } from "lucide-react";
+
+const products = [
+  { name: "The Linen Overshirt", price: "₱1,290", rating: "4.9", category: "Women", image: "photo-1591047139829-d91aecb6caea" },
+  { name: "The Ease Blazer", price: "₱2,490", rating: "4.8", category: "Women", image: "photo-1594633312681-425c7b97ccd1" },
+  { name: "Everyday Sneaker", price: "₱1,890", rating: "4.7", category: "Accessories", image: "photo-1542291026-7eec264c27ff" },
+  { name: "Cloud Cotton Knit", price: "₱1,490", rating: "4.9", category: "Men", image: "photo-1576566588028-4147f3842f27" },
+];
+const photo = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
+
+export default function App() {
+  const [page, setPage] = useState("home");
+  const [role, setRole] = useState("customer");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [cart, setCart] = useState([]);
+  const [favorites, setFavorites] = useState([]);
+  const [notice, setNotice] = useState("");
+
+  function login(e) {
+    e.preventDefault();
+    setNotice("This starter is a front-end preview only. Real account authentication will be connected in the next step.");
+  }
+  function addToCart(product) {
+    setCart((old) => [...old, product]);
+    setNotice(`${product.name} added to your demo cart.`);
+  }
+  function toggleFavorite(product) {
+    setFavorites((old) => old.includes(product.name) ? old.filter(n => n !== product.name) : [...old, product.name]);
+  }
+
+  if (page === "login" || page === "signup") return (
+    <main className="auth-page">
+      <button className="wordmark auth-brand" onClick={() => setPage("home")}>UNBOUND</button>
+      <section className="auth-card">
+        <p className="eyebrow">STYLE WITHOUT LIMITS</p>
+        <h1>{page === "login" ? "Welcome back." : "Join UNBOUND."}</h1>
+        <p className="muted">{page === "login" ? "Sign in to continue your journey." : "Create an account to discover your style."}</p>
+        <form onSubmit={login}>
+          {page === "signup" && <label>Full name<input required placeholder="Your name" autoComplete="name" /></label>}
+          <label>Email address<input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" /></label>
+          <label>Password<div className="password-wrap"><input required minLength="8" type={showPassword ? "text" : "password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" autoComplete={page === "login" ? "current-password" : "new-password"} /><button type="button" className="text-button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button></div></label>
+          {page === "signup" && <label>Account type<select value={role} onChange={e => setRole(e.target.value)}><option value="customer">Customer</option><option value="seller">Seller (subject to approval)</option></select></label>}
+          {page === "login" && <div className="forgot">Forgot password?</div>}
+          <button className="btn btn-dark full" type="submit">{page === "login" ? "LOG IN" : "CREATE ACCOUNT"}</button>
+        </form>
+        {notice && <p className="notice" role="status">{notice}</p>}
+        <p className="auth-switch">{page === "login" ? "New to UNBOUND?" : "Already have an account?"} <button className="text-button underline" onClick={() => {setNotice(""); setPage(page === "login" ? "signup" : "login");}}> {page === "login" ? "Create an account" : "Log in"}</button></p>
+        <p className="tiny-note">Admin accounts must be assigned securely; users cannot grant themselves admin access.</p>
+      </section>
+    </main>
+  );
+
+  if (page === "dashboard") return (
+    <div className="dashboard">
+      <header className="nav"><button className="wordmark" onClick={() => setPage("home")}>UNBOUND</button><button className="text-button" onClick={() => setPage("home")}>← Back to store</button></header>
+      <section className="dashboard-content">
+        <p className="eyebrow">{role === "customer" ? "YOUR ACCOUNT" : role === "seller" ? "SELLER STUDIO" : "PLATFORM MANAGEMENT"}</p>
+        <h1>{role === "customer" ? "Your account" : role === "seller" ? "Seller dashboard" : "Admin dashboard"}</h1>
+        <p className="muted">This is a layout preview. Secure sign-in and data access will be connected to Supabase next.</p>
+        <div className="dashboard-grid">
+          {(role === "customer" ? [["Your orders","Review purchases and order status"],["Wishlist",`${favorites.length} saved items`],["Shopping bag",`${cart.length} demo items`]] : role === "seller" ? [["Products","Add and manage listings"],["Orders","Prepare customer orders"],["Sales","Review sales summary"]] : [["Customers","Manage user accounts"],["Seller applications","Review seller access"],["Products & orders","Moderate marketplace activity"]]).map(([title,desc]) => <article className="dash-card" key={title}><h3>{title}</h3><p>{desc}</p><span className="muted tiny-note">Coming in next build</span></article>)}
+        </div>
+        {role !== "customer" && <p className="notice">Demo only: changing this preview selector does not grant real permissions.</p>}
+      </section>
+    </div>
+  );
+
+  return (
+    <>
+      <header className="nav">
+        <button className="wordmark" onClick={() => setPage("home")}>UNBOUND</button>
+        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+          <button onClick={() => {setPage("home");setMenuOpen(false)}}>Home</button>
+          <button onClick={() => document.getElementById("trending")?.scrollIntoView({behavior:"smooth"})}>Shop</button>
+          <button onClick={() => document.getElementById("explore")?.scrollIntoView({behavior:"smooth"})}>Categories</button>
+          <button onClick={() => document.getElementById("studio")?.scrollIntoView({behavior:"smooth"})}>About</button>
+          <button onClick={() => setNotice("Contact page will be added in a later step.")}>Contact</button>
+        </nav>
+        <div className="nav-actions">
+          <button aria-label="Search" onClick={() => setNotice("Search functionality is coming next.")}><Search size={19}/></button>
+          <button aria-label="Wishlist" onClick={() => setNotice(`You have ${favorites.length} saved items.`)}><Heart size={19}/><sup>{favorites.length}</sup></button>
+          <button aria-label="Shopping bag" onClick={() => setNotice(`Your demo bag has ${cart.length} item(s).`)}><ShoppingBag size={19}/><sup>{cart.length}</sup></button>
+          <button className="login-link" onClick={() => setPage("login")}>Log in</button>
+          <button className="mobile-menu" aria-label="Toggle menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
+        </div>
+      </header>
+      {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice("")} aria-label="Dismiss">×</button></div>}
+      <main>
+        <section className="hero">
+          <img src={photo("photo-1539109136881-3be0616acf4b")} alt="Minimal fashion editorial" />
+          <div className="hero-shade"></div>
+          <div className="hero-copy"><p className="eyebrow">THE AUTUMN EDIT</p><h1>Break Free. Define Your Style.</h1><p>Everyday pieces with room to move, made for the version of you that refuses to stand still.</p><button className="btn btn-light" onClick={() => document.getElementById("trending")?.scrollIntoView({behavior:"smooth"})}>SHOP NOW <ArrowUpRight size={15}/></button></div>
+        </section>
+        <section className="section" id="explore">
+          <p className="eyebrow">EXPLORE</p><h2>Made to be worn your way.</h2>
+          <div className="category-grid">
+            {[["Women","photo-1483985988355-763728e1935b"],["Men","photo-1519085360753-af0119f7cbe7"],["New Arrivals","photo-1521572163474-6864f9cf17ab"],["Accessories","photo-1490481651871-ab68de25d43d"]].map(([name,id],i) => <button className="category-card" key={name} onClick={() => setNotice(`${name} category selected — category filtering is coming next.`)}><img src={i===3 ? photo("photo-1490481651871-ab68de25d43d") : photo(id)} alt="" /><span>{name}</span></button>)}
+          </div>
+        </section>
+        <section className="section trending" id="trending">
+          <div className="section-heading"><div><p className="eyebrow">JUST LANDED</p><h2>Trending Now</h2></div><button className="btn btn-outline" onClick={() => setNotice("All products view will be added next.")}>SHOP ALL</button></div>
+          <div className="product-grid">{products.map(product => <article className="product" key={product.name}><div className="product-image"><img src={photo(product.image)} alt={product.name}/><button className="heart-btn" aria-label={`Save ${product.name}`} onClick={() => toggleFavorite(product)}><Heart size={18} fill={favorites.includes(product.name) ? "currentColor" : "none"}/></button><button className="quick-add" onClick={() => addToCart(product)}>ADD TO BAG</button></div><div className="product-meta"><h3>{product.name}</h3><p>{product.price}</p><span>★★★★★ <small>{product.rating}</small></span></div></article>)}</div>
+        </section>
+        <section className="studio" id="studio"><img src={photo("photo-1483985988355-763728e1935b")} alt="UNBOUND studio editorial"/><div><p className="eyebrow">UNBOUND STUDIO</p><h2>Wear what moves you.</h2><p>A considered wardrobe of tactile essentials, designed to take you anywhere.</p><button className="btn btn-light" onClick={() => setNotice("The UNBOUND Studio edit is coming soon.")}>DISCOVER THE EDIT <ArrowUpRight size={15}/></button></div></section>
+        <section className="newsletter"><p className="eyebrow">KEEP IN TOUCH</p><h2>Notes from UNBOUND.</h2><p>New collections, quiet inspiration, and first access — delivered occasionally.</p><form onSubmit={e => {e.preventDefault();setNotice("Thanks! Newsletter signup will be connected later.")}}><input type="email" required placeholder="Your email address" aria-label="Your email address"/><button className="btn btn-dark">SIGN ME UP</button></form></section>
+      </main>
+      <footer><div><button className="wordmark" onClick={() => setPage("home")}>UNBOUND</button><p>Uncomplicated pieces for wherever you're headed next.</p></div><div><h4>SHOP</h4><button onClick={() => document.getElementById("trending")?.scrollIntoView({behavior:"smooth"})}>Shop all</button><button onClick={() => setNotice("Women category selected.")}>Women</button><button onClick={() => setNotice("Men category selected.")}>Men</button></div><div><h4>FOLLOW</h4><a href="https://instagram.com" target="_blank" rel="noreferrer">Instagram</a><a href="https://tiktok.com" target="_blank" rel="noreferrer">TikTok</a><a href="https://pinterest.com" target="_blank" rel="noreferrer">Pinterest</a></div><div className="footer-account"><h4>YOUR ACCOUNT</h4><button onClick={() => setPage("login")}>Log in / Sign up</button><button onClick={() => {setRole("customer");setPage("dashboard")}}>Customer preview</button><button onClick={() => {setRole("seller");setPage("dashboard")}}>Seller preview</button><button onClick={() => {setRole("admin");setPage("dashboard")}}>Admin preview</button></div></footer>
+      <div className="footer-bottom">© 2026 UNBOUND. School project prototype.</div>
+    </>
+  );
+}
